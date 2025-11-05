@@ -1,0 +1,39 @@
+{% extends 'orders/base.html' %}
+
+{% block title %}Create Menu Item{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Create New Menu Item</h1>
+    <a href="{% url 'menu_item_list' %}" class="btn btn-secondary">Back to Menu Items</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="name" class="form-label">Item Name</label>
+                <input type="text" class="form-control" id="name" name="name" required>
+            </div>
+            
+            <div class="mb-3">
+                <label for="description" class="form-label">Description</label>
+                <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+            </div>
+            
+            <div class="mb-3">
+                <label for="price" class="form-label">Price</label>
+                <input type="number" class="form-control" id="price" name="price" step="0.01" min="0" required>
+            </div>
+            
+            <div class="mb-3 form-check">
+                <input type="checkbox" class="form-check-input" id="is_available" name="is_available" checked>
+                <label class="form-check-label" for="is_available">Available</label>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">Create Menu Item</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

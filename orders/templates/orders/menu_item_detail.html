@@ -1,0 +1,34 @@
+{% extends 'orders/base.html' %}
+
+{% block title %}{{ menu_item.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>{{ menu_item.name }}</h1>
+    <a href="{% url 'menu_item_list' %}" class="btn btn-secondary">Back to Menu Items</a>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Menu Item Information</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Name:</strong> {{ menu_item.name }}</p>
+                <p><strong>Description:</strong> {{ menu_item.description|linebreaksbr }}</p>
+                <p><strong>Price:</strong> ${{ menu_item.price }}</p>
+                <p><strong>Status:</strong> 
+                    {% if menu_item.is_available %}
+                        <span class="badge bg-success">Available</span>
+                    {% else %}
+                        <span class="badge bg-danger">Unavailable</span>
+                    {% endif %}
+                </p>
+                <p><strong>Created:</strong> {{ menu_item.created_at|date:"M d, Y H:i" }}</p>
+                <p><strong>Last Updated:</strong> {{ menu_item.updated_at|date:"M d, Y H:i" }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

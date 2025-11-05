@@ -1,0 +1,67 @@
+{% extends 'orders/base.html' %}
+
+{% block title %}{{ restaurant.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>{{ restaurant.name }}</h1>
+    <a href="{% url 'restaurant_list' %}" class="btn btn-secondary">Back to Restaurants</a>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Restaurant Information</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Name:</strong> {{ restaurant.name }}</p>
+                <p><strong>Address:</strong> {{ restaurant.address }}</p>
+                <p><strong>Phone:</strong> {{ restaurant.phone }}</p>
+                <p><strong>Created:</strong> {{ restaurant.created_at|date:"M d, Y H:i" }}</p>
+                <p><strong>Last Updated:</strong> {{ restaurant.updated_at|date:"M d, Y H:i" }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Menu Items</h5>
+            </div>
+            <div class="card-body">
+                {% if menu_items %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Price</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in menu_items %}
+                                <tr>
+                                    <td>{{ item.name }}</td>
+                                    <td>${{ item.price }}</td>
+                                    <td>
+                                        {% if item.is_available %}
+                                            <span class="badge bg-success">Available</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Unavailable</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p>No menu items available.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends 'orders/base.html' %}
+
+{% block title %}Create Order{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Create New Order</h1>
+    <a href="{% url 'order_list' %}" class="btn btn-secondary">Back to Orders</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="customer" class="form-label">Customer</label>
+                <select class="form-select" id="customer" name="customer" required>
+                    <option value="">Select a customer</option>
+                    <!-- In a real app, you would populate this with actual users -->
+                    <option value="1">John Doe</option>
+                    <option value="2">Jane Smith</option>
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label for="restaurant" class="form-label">Restaurant</label>
+                <select class="form-select" id="restaurant" name="restaurant" required>
+                    <option value="">Select a restaurant</option>
+                    {% for restaurant in restaurants %}
+                    <option value="{{ restaurant.id }}">{{ restaurant.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label for="status" class="form-label">Status</label>
+                <select class="form-select" id="status" name="status">
+                    <option value="preparing">Preparing</option>
+                    <option value="delivered">Delivered</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">Order Items</label>
+                <div id="order-items">
+                    <div class="row mb-2">
+                        <div class="col-md-6">
+                            <select class="form-select" name="menu_item_1">
+                                <option value="">Select a menu item</option>
+                                {% for item in menu_items %}
+                                <option value="{{ item.id }}" data-price="{{ item.price }}">{{ item.name }} - ${{ item.price }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="number" class="form-control" name="quantity_1" placeholder="Quantity" min="1" value="1">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="button" class="btn btn-danger remove-item">-</button>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-success" id="add-item">Add Item</button>
+            </div>
+            
+            <div class="mb-3">
+                <label for="total_price" class="form-label">Total Price</label>
+                <input type="number" class="form-control" id="total_price" name="total_price" step="0.01" min="0" readonly>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">Create Order</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Parse the menu items JSON passed from the view
+        const menuItems = JSON.parse('{{ menu_items_json|escapejs }}');
+        
+        // Generate options HTML from the menu items array
+        function getMenuItemsOptions() {
+            let options = '<option value="">Select a menu item</option>';
+            menuItems.forEach(item => {
+                options += `<option value="${item.id}" data-price="${item.price}">${item.name} - $${item.price}</option>`;
+            });
+            return options;
+        }
+        
+        let itemIndex = 2;
+        
+        document.getElementById('add-item').addEventListener('click', function() {
+            const container = document.getElementById('order-items');
+            const row = document.createElement('div');
+            row.className = 'row mb-2';
+            
+            row.innerHTML = `
+                <div class="col-md-6">
+                    <select class="form-select" name="menu_item_${itemIndex}">
+                        ${getMenuItemsOptions()}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <input type="number" class="form-control" name="quantity_${itemIndex}" placeholder="Quantity" min="1" value="1">
+                </div>
+                <div class="col-md-2">
+                    <button type="button" class="btn btn-danger remove-item">-</button>
+                </div>
+            `;
+            container.appendChild(row);
+            itemIndex++;
+            
+            // Add event listener to the new remove button
+            row.querySelector('.remove-item').addEventListener('click', function() {
+                container.removeChild(row);
+            });
+        });
+        
+        // Add event listeners to existing remove buttons
+        document.querySelectorAll('.remove-item').forEach(button => {
+            button.addEventListener('click', function() {
+                this.closest('.row').remove();
+            });
+        });
+    });
+</script>
+{% endblock %}
